@@ -1,0 +1,381 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#251a14">
+<title>Chiếc thư dưới hiên nhà</title>
+<style>
+:root{
+  --ink:#39291f;--paper:#f3e6c9;--paper2:#e8d6b2;--rust:#8c3428;
+  --gold:#c49a56;--night:#211711;--sun:#e8b66e;
+  --serif:Georgia,"Times New Roman",serif;
+}
+*{box-sizing:border-box}
+html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#211711;color:var(--ink)}
+body{font-family:var(--serif);-webkit-tap-highlight-color:transparent}
+button{font:inherit}
+#app{position:relative;width:100%;height:100dvh;min-height:480px;overflow:hidden;background:#2b1e17}
+.scene{position:absolute;inset:0;display:grid;place-items:center;opacity:0;visibility:hidden;pointer-events:none;transition:opacity .65s ease,visibility .65s}
+.scene.active{opacity:1;visibility:visible;pointer-events:auto}
+.grain:after{content:"";position:absolute;inset:0;pointer-events:none;opacity:.13;background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 180 180' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.35'/%3E%3C/svg%3E");mix-blend-mode:multiply}
+.hint{position:absolute;bottom:max(22px,env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);width:max-content;max-width:90%;text-align:center;color:#f2dfbd;font:12px/1.5 Arial,sans-serif;letter-spacing:.12em;text-transform:uppercase;text-shadow:0 2px 8px #160d09}
+.sound{position:absolute;z-index:20;top:max(14px,env(safe-area-inset-top));right:14px;border:1px solid #d7b77988;border-radius:30px;background:#211711a8;color:#f7e7c7;padding:9px 13px;font:12px Arial,sans-serif;backdrop-filter:blur(8px)}
+/* scene 1 — cửa kính khung nhôm đen, cảm giác ảnh chụp */
+#doorScene{
+  overflow:hidden;
+  background:
+    radial-gradient(ellipse at 52% 34%,#fff0c7 0%,#f1d49b 28%,transparent 58%),
+    linear-gradient(90deg,#9c7040 0%,#c99b5c 18%,#e5c486 48%,#f0d9a8 72%,#bd8b50 100%);
+}
+#doorScene:before{
+  content:"";position:absolute;inset:0;
+  background:
+    radial-gradient(ellipse at 20% 18%,#fff4d655,transparent 36%),
+    radial-gradient(ellipse at 83% 70%,#8b572522,transparent 42%),
+    repeating-linear-gradient(0deg,transparent 0 54px,#805b3320 55px,#fff4d018 57px,transparent 60px),
+    repeating-linear-gradient(90deg,#6f4b2510 0 2px,transparent 2px 110px),
+    linear-gradient(180deg,#fff5d022,#71451e22);
+  opacity:.95;
+}
+#doorScene:after{
+  content:"";position:absolute;inset:0;pointer-events:none;
+  background:
+    radial-gradient(ellipse at 50% 45%,transparent 32%,#70451d20 100%),
+    linear-gradient(90deg,#59371822,transparent 20%,transparent 78%,#70451d24);
+}
+.sunbeam{
+  position:absolute;z-index:1;left:8%;top:-8%;width:88%;height:100%;
+  background:linear-gradient(112deg,transparent 8%,#fff5d344 35%,#fff9e477 49%,#ffe8b944 58%,transparent 86%);
+  filter:blur(22px);pointer-events:none
+}
+.door-title{
+  position:absolute;z-index:6;top:max(6%,env(safe-area-inset-top));left:50%;transform:translateX(-50%);
+  width:88%;text-align:center;color:#f8f0df;text-shadow:0 2px 12px #000;
+  letter-spacing:.18em;font:600 clamp(11px,3vw,14px)/1.5 Arial,sans-serif;
+}
+.door-frame{
+  z-index:2;position:relative;width:min(78vw,390px);height:min(76vh,690px);max-height:78%;
+  padding:0;background:linear-gradient(90deg,#111 0 4%,#353432 5%,#101112 10%,#454442 50%,#101112 91%,#343331 96%,#0d0d0d);
+  border:1px solid #55524c;
+  box-shadow:0 24px 65px #0009,inset 0 0 0 2px #77736a55;
+  perspective:1400px;
+}
+.door-frame:before{
+  content:"";position:absolute;z-index:0;inset:0;
+  background:linear-gradient(90deg,#090a0a,#363633 4%,#171819 8%,#0b0d0e 92%,#454440 96%,#101010);
+  box-shadow:inset 0 0 0 5px #242424,inset 0 0 0 7px #6d6a62;
+}
+.frame-arch{display:none}
+.door{
+  position:absolute;z-index:2;inset:8px 10px 8px 9px;
+  transform-origin:left center;transform-style:preserve-3d;
+  transition:transform 1.75s cubic-bezier(.18,.72,.12,1),filter 1.2s;
+  cursor:pointer;overflow:visible;
+  background:
+    linear-gradient(90deg,#061c1dbb 0%,#0a3534b8 16%,#073331c9 58%,#092b2bc9 100%),
+    linear-gradient(110deg,#173e3b,#062321);
+  border-left:5px solid #181919;border-right:8px solid #242423;
+  box-shadow:inset 8px 0 12px #0009,inset -8px 0 14px #0008,0 3px 14px #0008;
+}
+.door:before{
+  content:"";position:absolute;inset:0;
+  border:1px solid #66645f;
+  background:
+    linear-gradient(90deg,transparent 0 5%,#b9c6bd0a 5.3%,transparent 6% 100%),
+    linear-gradient(115deg,transparent 0 16%,#d8e6df13 27%,transparent 43% 100%),
+    linear-gradient(90deg,#071a1a33,#0d3a38a6 42%,#092726b8 72%,#03171888);
+  box-shadow:inset 0 0 0 2px #111a,inset 0 0 0 4px #6b6c6544;
+  pointer-events:none;
+}
+.door:after{
+  content:"";position:absolute;inset:0 0 0 0;pointer-events:none;
+  background:
+    linear-gradient(90deg,transparent 0 4%,#b5c4bb18 4.2%,transparent 4.8% 100%),
+    linear-gradient(180deg,#ffffff0c,transparent 24% 76%,#00000026),
+    radial-gradient(ellipse at 24% 30%,#a8c4b533,transparent 40%);
+}
+.glass-reflection{
+  position:absolute;inset:0;pointer-events:none;overflow:hidden;
+  background:
+    linear-gradient(90deg,transparent 0 14%,#d5e4dc0b 15%,transparent 16% 100%),
+    linear-gradient(105deg,transparent 0 48%,#dce9e21b 49%,#e9f0e71a 51%,transparent 54% 100%),
+    linear-gradient(180deg,#d8e6df0d,transparent 30% 75%,#00000026);
+}
+.glass-reflection:before{
+  content:"";position:absolute;left:8%;top:8%;width:32%;height:58%;
+  border-left:1px solid #d9e8df12;border-right:1px solid #d9e8df0a;
+  background:linear-gradient(90deg,#d7e5dd08,transparent 40%,#d7e5dd0a);
+  filter:blur(1px);
+}
+.handle-plate{
+  position:absolute;z-index:4;right:-2px;top:49%;width:23px;height:100px;
+  transform:translateY(-50%);border-radius:3px;
+  background:linear-gradient(90deg,#101111,#343533 28%,#090a0a 70%,#4b4b46);
+  border:1px solid #090909;box-shadow:2px 3px 8px #0009;
+}
+.handle{
+  position:absolute;z-index:5;right:-31px;top:53%;width:70px;height:13px;
+  transform:translateY(-50%);border-radius:2px 4px 4px 2px;
+  background:linear-gradient(180deg,#666762,#171918 35%,#090a0a 70%,#77766e);
+  border:1px solid #0c0d0d;box-shadow:0 3px 5px #000a,0 0 1px 1px #aaa49a55;
+}
+.handle:before{
+  content:"";position:absolute;left:-4px;top:-4px;width:12px;height:21px;
+  border-radius:3px;background:linear-gradient(90deg,#111,#74746d,#171817);
+}
+.lock-cylinder{
+  position:absolute;z-index:6;right:-11px;top:59%;width:17px;height:23px;
+  border-radius:4px;background:linear-gradient(90deg,#8d8c83,#e0ded1 42%,#55564f);
+  border:1px solid #34342f;box-shadow:1px 2px 4px #0009;
+}
+.lock-cylinder:after{content:"";position:absolute;left:5px;top:5px;width:5px;height:8px;border-radius:2px;background:#252622}
+.hinge{position:absolute;z-index:5;left:-4px;width:9px;height:43px;background:linear-gradient(90deg,#111,#77766c,#242522);border:1px solid #111;box-shadow:1px 2px 5px #0008}
+.hinge.one{top:18%}.hinge.two{bottom:18%}
+.door.open{
+  transform:perspective(1400px) rotateY(-105deg);
+  filter:brightness(.78);
+  box-shadow:inset 8px 0 12px #0009,18px 8px 35px #0009;
+}
+.door.open .handle,.door.open .lock-cylinder{opacity:.9}
+.couplet,.top-plaque,.panel,.knocker,.lantern{display:none}
+.wave{position:absolute;z-index:8;top:50%;right:-60px;width:70px;height:70px;border:1px solid #f1f4e766;border-radius:50%;opacity:0;transform:translateY(-50%) scale(.5)}
+.knock .wave{animation:wave .9s ease-out}
+@keyframes wave{0%{opacity:.8;transform:translateY(-50%) scale(.45)}100%{opacity:0;transform:translateY(-50%) scale(1.8)}}
+.shake{animation:shake .18s linear 3}
+@keyframes shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-3px)}75%{transform:translateX(3px)}}
+/* scene 2 */
+#porchScene{background:linear-gradient(180deg,#dba96a 0%,#f0d4a1 45%,#b47a48 100%)}
+.wall{position:absolute;inset:0 0 37%;background:linear-gradient(90deg,#d9b47e,#f1d7a6 48%,#d4aa72);box-shadow:inset 0 -15px 25px #65412433}
+.wall:after{content:"";position:absolute;bottom:0;left:0;right:0;height:12px;background:#6c4229;box-shadow:0 5px 8px #43281755}
+.window-shadow{position:absolute;top:12%;right:-5%;width:48%;height:48%;background:#68452c26;transform:skewY(-18deg);filter:blur(2px)}
+.floor{position:absolute;inset:63% 0 0;background:repeating-linear-gradient(0deg,#98623b 0 3px,#b67c4a 4px 42px),repeating-linear-gradient(90deg,transparent 0 72px,#68402b66 73px 76px);box-shadow:inset 0 14px 24px #56341f55}
+.floor:after{content:"";position:absolute;inset:0;background:repeating-linear-gradient(90deg,transparent 0 70px,#5c382655 71px 73px);opacity:.7}
+.porch-shadow{position:absolute;left:-10%;bottom:20%;width:80%;height:30%;background:#4d2c1c38;transform:skewY(-13deg);filter:blur(12px)}
+.letter-wrap{position:absolute;z-index:2;left:50%;top:66%;width:min(53vw,230px);height:145px;transform:translate(-50%,-50%) rotate(-7deg);cursor:pointer;transition:transform .7s,top .7s}
+.letter-wrap:active{transform:translate(-50%,-50%) rotate(-4deg) scale(.98)}
+.envelope{position:absolute;inset:0;background:linear-gradient(135deg,#f5e7c9,#d9c39a);border:1px solid #a68a5d;box-shadow:0 12px 18px #3b251d55;overflow:hidden}
+.envelope:before{content:"";position:absolute;inset:0;background:linear-gradient(145deg,transparent 49%,#c7ae7e 50%,transparent 51%),linear-gradient(35deg,transparent 49%,#e7d5ae 50%,transparent 51%)}
+.seal{position:absolute;z-index:2;left:50%;top:52%;transform:translate(-50%,-50%);width:40px;height:40px;border-radius:50%;display:grid;place-items:center;color:#e7b77a;background:radial-gradient(circle at 35% 30%,#b44e3c,#6f211c 70%);border:2px solid #d5a16b;box-shadow:0 2px 5px #4a211c}
+.orbit{position:absolute;inset:-18px;border:1px solid #fff4c4aa;border-radius:50%;box-shadow:0 0 20px #fff2b2;animation:pulse 2s infinite}
+@keyframes pulse{50%{transform:scale(1.08);opacity:.45}}
+.pickup{animation:pickup 1.25s cubic-bezier(.2,.7,.2,1) forwards}
+@keyframes pickup{0%{top:66%;transform:translate(-50%,-50%) rotate(-7deg) scale(1)}35%{top:48%;transform:translate(-50%,-50%) rotate(5deg) scale(1.13)}100%{top:46%;transform:translate(-50%,-50%) rotate(0) scale(1.32)}}
+.picked-shadow{opacity:0;transition:opacity .35s}
+.letter-wrap.lifted{top:46%;transform:translate(-50%,-50%) rotate(0) scale(1.18);z-index:8}
+.letter-wrap.lifted .orbit{opacity:0}
+.letter-wrap.lifted .seal{cursor:pointer;animation:sealGlow 1.4s infinite;pointer-events:auto}
+.seal{cursor:pointer;pointer-events:auto}
+@keyframes sealGlow{50%{box-shadow:0 0 0 7px #b94b3b33,0 0 24px #c95742aa;transform:translate(-50%,-50%) scale(1.08)}}
+.pick-hint{position:absolute;z-index:9;top:61%;left:50%;transform:translateX(-50%);padding:9px 16px;border:1px solid #f5dfaa99;border-radius:30px;background:#392417d9;color:#fff0ce;font:12px Arial,sans-serif;white-space:nowrap;box-shadow:0 5px 20px #27170f55}
+.pick-hint.hidden{display:none}
+
+/* scene 3 */
+#cardScene{background:radial-gradient(ellipse at 50% 35%,#87603e,#332319 78%)}
+.card-shell{position:relative;width:min(91vw,510px);height:min(86vh,760px);max-height:calc(100% - 34px);padding:clamp(15px,4vw,25px);background:var(--paper);box-shadow:0 20px 70px #100b08aa;transform:translateY(20px) scale(.94);opacity:0;transition:transform .8s cubic-bezier(.2,.75,.2,1),opacity .6s}
+#cardScene.active .card-shell{transform:none;opacity:1}
+.card-shell:before{content:"";position:absolute;inset:7px;border:1px solid #9b7b51;pointer-events:none}
+.card-paper{position:relative;height:100%;overflow:auto;padding:clamp(18px,5vw,32px);background:radial-gradient(ellipse at 10% 0%,#fff9e8aa,transparent 50%),linear-gradient(135deg,#f6ebd2,#ead9b6);scrollbar-width:thin;scrollbar-color:#a88b5d transparent}
+.card-paper:after{content:"";position:absolute;inset:0;pointer-events:none;opacity:.12;background:repeating-linear-gradient(0deg,transparent 0 4px,#a17d4c 5px)}
+.tape{position:absolute;z-index:3;top:-7px;left:35%;width:90px;height:23px;background:#b99a68aa;transform:rotate(-4deg);box-shadow:0 2px 5px #4c382522}
+.stamp{position:absolute;right:18px;top:18px;width:56px;height:65px;border:2px dashed #a14d3c;background:#e8c9a8;display:grid;place-items:center;color:#9b4033;font-size:26px;transform:rotate(7deg)}
+.eyebrow{text-align:center;text-transform:uppercase;letter-spacing:.2em;font:10px Arial,sans-serif;color:#896344;margin:12px 0 13px}
+h1{font-weight:normal;text-align:center;font-size:clamp(27px,7vw,42px);line-height:1.12;margin:8px 0;color:#5b3426}
+.rule{width:58%;height:1px;margin:17px auto;background:#b18a5c}
+.card-copy{font-size:clamp(14px,3.8vw,17px);line-height:1.7;text-align:center;overflow-wrap:anywhere;white-space:normal}
+.card-copy p{margin:12px 0}
+.details{margin:20px auto;padding:14px 10px;border-top:1px solid #b89a70;border-bottom:1px solid #b89a70;text-align:center;font-size:clamp(13px,3.5vw,16px);line-height:1.8}
+.signature{text-align:right;font-style:italic;font-size:18px;margin:20px 4px 8px}
+.actions{display:flex;justify-content:center;gap:10px;flex-wrap:wrap;margin:17px 0 4px}
+.action{border:1px solid #805b3b;background:#68402d;color:#fff0d4;border-radius:2px;padding:10px 15px;font:12px Arial,sans-serif;letter-spacing:.04em;cursor:pointer}
+.action.secondary{background:transparent;color:#65432e}
+.photo-slot{display:none;margin:16px auto;width:min(100%,250px);height:130px;border:1px dashed #a88b5d;align-items:center;justify-content:center;color:#9a7c54;font:12px Arial,sans-serif;background:#d9c49c66}
+.photo-slot.show{display:flex}
+@media(min-width:600px){#app{max-width:480px;margin:auto;height:100dvh;box-shadow:0 0 0 100vmax #17100c}.door-frame{height:min(72vh,650px)}}
+@media(prefers-reduced-motion:reduce){*,*:before,*:after{animation-duration:.01ms!important;transition-duration:.01ms!important}}
+</style>
+</head>
+<body>
+<div id="app" class="grain">
+  <section id="doorScene" class="scene active">
+    <div class="sunbeam"></div><div class="lantern"></div>
+    <div class="door-title">MỘT LỜI MỜI TỪ QUÁ KHỨ</div>
+    <div class="door-frame">
+      <div id="door" class="door" role="button" tabindex="0" aria-label="Chạm để mở cửa">
+        <div class="glass-reflection"></div>
+        <div class="hinge one"></div><div class="hinge two"></div>
+        <div class="handle-plate"></div><div class="handle"></div>
+        <div class="lock-cylinder"></div>
+        <i class="wave"></i>
+      </div>
+    </div>
+    <button id="soundToggle" class="sound">♫ Âm thanh: Bật</button>
+    <div class="hint" id="doorHint">Chạm vào cánh cửa để mở</div>
+  </section>
+
+  <section id="porchScene" class="scene">
+    <div class="wall"></div><div class="window-shadow"></div><div class="porch-shadow"></div><div class="floor"></div>
+    <div id="letterShadow" class="letter-wrap" style="filter:blur(8px);opacity:.28;pointer-events:none"></div>
+    <div id="letter" class="letter-wrap" role="button" tabindex="0" aria-label="Nhặt lá thư">
+      <div class="envelope"><div class="seal">✦</div></div><div class="orbit"></div>
+    </div>
+    <div id="pickHint" class="pick-hint">Chạm để nhặt thư</div><div class="hint">Một bức thư đang chờ bạn…</div>
+  </section>
+
+  <section id="cardScene" class="scene">
+    <button id="soundToggle2" class="sound">♫ Âm thanh: Bật</button>
+    <main class="card-shell">
+      <div class="tape"></div>
+      <div class="card-paper">
+        <div class="stamp">✿<small style="font-size:8px">MEMORY</small></div>
+        <div class="eyebrow" id="eyebrow"></div>
+        <h1 id="cardTitle"></h1><div class="rule"></div>
+        <div class="card-copy" id="cardMessage"></div>
+        <div class="details" id="eventDetails"></div>
+        <div class="photo-slot" id="photoSlot">VÙNG ẢNH KỶ YẾU / SCRAPBOOK</div>
+        <div class="signature" id="signature"></div>
+        <div class="actions">
+          <button class="action" id="nextBtn">Xem tiếp →</button>
+          <button class="action secondary" id="mapBtn">Mở bản đồ</button>
+          <button class="action secondary" id="resetBtn">↶ Đặt lại / Xem lại từ đầu</button>
+        </div>
+      </div>
+    </main>
+  </section>
+</div>
+<script>
+/* =========================================================
+   VÙNG TÙY CHỈNH — sửa nội dung trong CONFIG bên dưới.
+   Có thể thêm ảnh bằng photoUrl (URL ảnh) hoặc để trống.
+   ========================================================= */
+const CONFIG = {
+  eyebrow: "Một trang lưu bút · Một miền ký ức",
+  title: "Hẹn nhau dưới mái hiên",
+  message: [
+    "Có những ngày tháng đi qua rất khẽ, nhưng khi ngoảnh lại, ta mới nhận ra chúng đã trở thành điều quý giá.",
+    "Tấm thiệp nhỏ này là lời mời cùng trở về, gặp lại những gương mặt thân quen và viết tiếp một trang ký ức thật đẹp.",
+    "Mong rằng chúng ta sẽ có một ngày hội ngộ đầy ắp tiếng cười, những câu chuyện cũ và cả những dự định mới."
+  ],
+  date: "Thời gian: [Điền ngày] · [Điền giờ]",
+  place: "Địa điểm: [Điền địa điểm]",
+  signature: "Thân mến,<br>Những người bạn năm ấy",
+  mapUrl: "https://maps.google.com/",
+  photoUrl: "", // ví dụ: "https://example.com/anh-ky-yeu.jpg"
+  nextPages: [
+    {title:"Những ngày xanh", text:"Thanh xuân được dệt nên từ những điều bình dị: một lời chào đầu giờ, tiếng cười cuối lớp và những lần cùng nhau cố gắng."},
+    {title:"Hẹn gặp nhé!", text:"Giữ lại một khoảng thời gian cho nhau. Bởi có những cuộc gặp gỡ, càng để lâu càng đáng mong chờ."}
+  ]
+};
+
+const $ = id => document.getElementById(id);
+let audioOn = true, audioCtx = null, opened = false, pageIndex = 0;
+let knockTimer = null, picking = false, letterLifted = false;
+
+function audio(){
+  if(!audioOn) return null;
+  try{
+    const Ctx = window.AudioContext || window.webkitAudioContext;
+    if(!Ctx) return null;
+    if(!audioCtx) audioCtx = new Ctx();
+    if(audioCtx.state === "suspended") audioCtx.resume();
+    return audioCtx;
+  }catch(e){return null}
+}
+function tone(freq,duration=.12,type="sine",volume=.08,delay=0){
+  const ctx=audio(); if(!ctx)return;
+  const t=ctx.currentTime+delay, osc=ctx.createOscillator(), gain=ctx.createGain();
+  osc.type=type;osc.frequency.setValueAtTime(freq,t);
+  gain.gain.setValueAtTime(.0001,t);gain.gain.exponentialRampToValueAtTime(volume,t+.012);
+  gain.gain.exponentialRampToValueAtTime(.0001,t+duration);
+  osc.connect(gain);gain.connect(ctx.destination);osc.start(t);osc.stop(t+duration+.03);
+}
+function knockSound(){tone(105,.13,"triangle",.18);tone(62,.18,"sine",.08,.025)}
+function rustle(){tone(480,.045,"triangle",.025);tone(710,.06,"sine",.018,.07);tone(350,.1,"triangle",.02,.13)}
+function setScene(id){document.querySelectorAll(".scene").forEach(s=>s.classList.remove("active"));$(id).classList.add("active")}
+function syncSound(){["soundToggle","soundToggle2"].forEach(id=>{if($(id))$(id).textContent=audioOn?"♫ Âm thanh: Bật":"♫ Âm thanh: Tắt"})}
+function toggleSound(){audioOn=!audioOn;if(audioOn){audio();if(!opened)startKnocking()}else stopKnocking();syncSound()}
+$("soundToggle").addEventListener("click",e=>{
+  e.stopPropagation();
+  if(audioOn && (!audioCtx || audioCtx.state==="suspended")){audio();startKnocking();syncSound();}
+  else toggleSound();
+});
+$("soundToggle2").addEventListener("click",toggleSound);
+function knockBurst(){
+  if(opened || !audioOn)return;
+  const door=$("door");
+  [0,1,2].forEach(i=>setTimeout(()=>{
+    if(opened)return;
+    door.classList.remove("shake","knock");void door.offsetWidth;door.classList.add("shake","knock");
+    const w=door.querySelector(".wave");w.style.animation="none";void w.offsetWidth;w.style.animation="";
+    knockSound();
+  },i*420));
+}
+function startKnocking(){
+  if(knockTimer || opened)return;
+  knockBurst();
+  knockTimer=setInterval(()=>{if(!opened)knockBurst()},2400);
+}
+function stopKnocking(){if(knockTimer){clearInterval(knockTimer);knockTimer=null}}
+function openDoor(){
+  if(opened)return;opened=true;stopKnocking();audio();
+  $("door").classList.add("open");
+  setTimeout(()=>setScene("porchScene"),1050);
+}
+$("door").addEventListener("click",openDoor);
+$("door").addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();openDoor()}});
+setTimeout(startKnocking,1500);
+
+function pickLetter(){
+  if(picking || letterLifted)return;picking=true;audio();
+  $("letter").classList.add("pickup");$("letterShadow").classList.add("picked-shadow");
+  tone(330,.12,"sine",.07);rustle();
+  setTimeout(()=>{
+    picking=false;letterLifted=true;
+    $("letter").classList.remove("pickup");$("letter").classList.add("lifted");
+    $("pickHint").textContent="Chạm vào dấu sáp đỏ để mở thư";
+    $("pickHint").style.top="35%";
+  },1250);
+}
+function openLetter(){
+  if(!letterLifted)return;
+  audio();tone(520,.18,"sine",.05);tone(660,.2,"sine",.04,.12);
+  rustle();
+  setTimeout(()=>{setScene("cardScene");renderPage()},420);
+}
+$("letter").addEventListener("click",e=>{
+  if(!letterLifted){pickLetter();return;}
+  if(e.target.closest(".seal"))openLetter();
+});
+$("letter").addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();if(!letterLifted)pickLetter();}});
+function renderPage(){
+  const isMain=pageIndex===0, data=isMain?null:CONFIG.nextPages[(pageIndex-1)%CONFIG.nextPages.length];
+  $("eyebrow").textContent=CONFIG.eyebrow;
+  $("cardTitle").textContent=isMain?CONFIG.title:data.title;
+  $("cardMessage").innerHTML=(isMain?CONFIG.message:[data.text]).map(p=>`<p>${escapeHTML(p)}</p>`).join("");
+  $("eventDetails").innerHTML=isMain?`${escapeHTML(CONFIG.date)}<br>${escapeHTML(CONFIG.place)}`:"Một mảnh ghép nhỏ trong cuốn lưu bút của chúng ta.";
+  $("signature").innerHTML=CONFIG.signature;
+  $("nextBtn").textContent=pageIndex>=CONFIG.nextPages.length?"↶ Về trang đầu":"Xem tiếp →";
+  $("mapBtn").style.display=CONFIG.mapUrl?"inline-block":"none";
+  $("photoSlot").classList.toggle("show",!!CONFIG.photoUrl);
+  if(CONFIG.photoUrl){$("photoSlot").innerHTML=`<img src="${escapeAttr(CONFIG.photoUrl)}" alt="Ảnh kỷ yếu" style="width:100%;height:100%;object-fit:cover">`}
+}
+function escapeHTML(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+function escapeAttr(s){return escapeHTML(s)}
+$("nextBtn").addEventListener("click",()=>{
+  if(pageIndex>=CONFIG.nextPages.length)pageIndex=0;else pageIndex++;
+  renderPage();tone(500,.12,"sine",.04);
+});
+$("mapBtn").addEventListener("click",()=>{if(CONFIG.mapUrl)window.open(CONFIG.mapUrl,"_blank","noopener,noreferrer")});
+function reset(){
+  stopKnocking();opened=false;picking=false;letterLifted=false;pageIndex=0;
+  $("door").classList.remove("open","shake","knock");
+  $("letter").classList.remove("pickup","lifted");
+  $("letterShadow").classList.remove("picked-shadow");
+  $("pickHint").textContent="Chạm để nhặt thư";$("pickHint").style.top="61%";
+  setScene("doorScene");setTimeout(startKnocking,700);
+}
+$("resetBtn").addEventListener("click",reset);
+syncSound();
+</script>
+</body>
+</html>
